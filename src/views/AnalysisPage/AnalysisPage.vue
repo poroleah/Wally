@@ -66,7 +66,7 @@ import AnalysisToday from './AnalysisToday.vue'
 import AnalysisWeek from './AnalysisWeek.vue'
 import AnalysisEvents from './AnalysisEvents.vue'
 import { toIsoDate } from '@/utils/date'
-import { fetchDayStates, fetchBaseline, judgeRhythm, BASELINE_MIN_DAYS } from '@/composables/useInferenceSummary'
+import { fetchDayStates, fetchBaseline, fetchWeekActivity, judgeRhythm, BASELINE_MIN_DAYS } from '@/composables/useInferenceSummary'
 
 const MODE_OPTIONS = [
   { key: 'state', label: '상태' },
@@ -75,6 +75,27 @@ const MODE_OPTIONS = [
 const mode = ref('state')
 
 const current = ref(new Date())
+const weekActivity = ref([])
+let weekSeq = 0
+
+function weekMonday(date) {
+  const monday = new Date(date)
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
+  return monday
+}
+
+async function loadWeek() {
+  const seq = ++weekSeq
+  weekActivity.value = []
+  const monday = weekMonday(current.value)
+  try {
+    const days = await fetchWeekActivity(toIsoDate(monday), toIsoDate(monday, 6))
+    if (seq === weekSeq) weekActivity.value = days
+  } catch {
+    // 조회 실패 시 기록 없는 차트로 둔다.
+  }
+}
+watch(current, loadWeek, { immediate: true })
 
 // ── 그날의 상태 집계와 기준선 (useInferenceSummary) ──
 const dayStates = ref(null) // fetchDayStates 반환값
@@ -202,27 +223,18 @@ const activityMinutes = computed(() => {
   return Math.round(minutes)
 })
 // ── 주간 활동: 선택한 날이 속한 주(월~일)의 요일별 활동 지수 ──
-// 선택일은 오늘 집계, 그 이전 날은 기준선 이력(activeShare)에서 가져온다.
-// 선택일 이후 요일과 표본 없는 날은 null → 선 없이 비운다.
 const week = computed(() => {
-  // 기준선이 오기 전에는 오늘 점만 먼저 찍히지 않도록 아무것도 그리지 않는다
-  if (!baseline.value) return { daily: Array(7).fill(null), average: null }
-  const base = new Date(current.value)
-  const monday = new Date(base)
-  monday.setDate(base.getDate() - ((base.getDay() + 6) % 7))
-  const currentIso = toIsoDate(current.value)
-  const history = new Map((baseline.value?.history ?? []).map((d) => [d.date, d.activeShare]))
+  const monday = weekMonday(current.value)
+  const history = new Map(weekActivity.value.map((d) => [d.date, d.activeShare]))
 
   const daily = Array.from({ length: 7 }, (_, i) => {
     const iso = toIsoDate(monday, i)
-    if (iso === currentIso) return score.value
     const share = history.get(iso)
-    return share == null ? null : Math.round(share * 100)
+    return Number.isFinite(share) ? Math.round(share * 100) : null
   })
 
-  // 평균선: 기준선 기간(최근 14일) 일별 활동 지수의 평균
-  const shares = [...history.values()].filter((v) => v != null)
-  const average = shares.length ? Math.round((shares.reduce((a, b) => a + b, 0) / shares.length) * 100) : null
+  const values = daily.filter(Number.isFinite)
+  const average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null
   return { daily, average }
 })
 

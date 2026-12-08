@@ -185,6 +185,19 @@ export async function fetchDayStates(dateIso) {
   }
 }
 
+// 주간 차트는 기준선 기간과 관계없이 해당 주의 일별 활동 지수를 사용한다.
+export async function fetchWeekActivity(fromIso, toIso) {
+  const todayIso = toIsoDate()
+  const endIso = toIso < todayIso ? toIso : todayIso
+  if (fromIso > endIso) return []
+  // 주간 차트 재조회는 늦게 추가·수정된 과거 기록도 반영하도록 캐시를 우회한다.
+  const byDay = bucketsByDay(await fetchSummary(fromIso, endIso, 'hour'))
+  return listDates(fromIso, endIso).map((date) => ({
+    date,
+    activeShare: dayActiveShare(byDay.get(date) ?? emptyHours()),
+  }))
+}
+
 // ── 기준선: 직전 N일의 지표별 평균·표준편차 ──
 // 야간 지표가 필요하므로 bucket=hour 범위 질의 1회로 받아 날짜별로 재구성한다
 // (14일 = 336버킷). 프리셋 구성 변경일(presetEpoch) 이전의 날은 비교 가능성이

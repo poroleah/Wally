@@ -66,6 +66,7 @@ function normalizePlan(plan, dateKey = '', index = 0) {
     endTime: source.endTime || '12:00',
     alarm: source.alarm || '없음',
     repeat: source.repeat || '안 함',
+    completed: Boolean(source.completed),
   }
 }
 

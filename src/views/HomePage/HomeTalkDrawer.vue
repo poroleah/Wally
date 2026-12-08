@@ -1,23 +1,23 @@
 <template>
-  <div class="homeDrawer" role="dialog" aria-label="말하기">
-    <button type="button" class="closeButton" aria-label="닫기" @click="emit('close')">
+  <div :class="['homeDrawer', { inlineTalk: inline }]" :role="inline ? undefined : 'dialog'" aria-label="말하기">
+    <button v-if="!inline" type="button" class="closeButton" aria-label="닫기" @click="emit('close')">
       <span class="iconClose" aria-hidden="true"></span>
     </button>
-    <b class="title">말하기</b>
-    <button type="button" class="micGroup" :class="{ micGroupOn: isMicOn }" :aria-pressed="isMicOn" :aria-busy="isMicPending" :disabled="isMicPending" aria-label="마이크 켜기/끄기" @click="toggleMic">
-      <img class="micLayer micOuter" src="/icons/Home/Bar/Mic/Ellipse 1.svg" alt="" />
-      <img class="micLayer micMiddle" src="/icons/Home/Bar/Mic/Ellipse 2.svg" alt="" />
-      <img class="micLayer micInner" src="/icons/Home/Bar/Mic/Ellipse 3.svg" alt="" />
+    <b v-if="!inline" class="title">말하기</b>
+    <button type="button" class="micGroup" :class="{ micGroupOn: isMicOn }" :aria-pressed="isMicOn" :aria-busy="isMicPending" :disabled="!inline && isMicPending" :aria-label="inline ? '누르고 말하기' : '마이크 켜기/끄기'" @click="!inline && toggleMic()" @pointerdown="startHold" @pointerup="endHold" @pointercancel="endHold" @lostpointercapture="endHold" @keydown.space.prevent="startHoldKey" @keyup.space.prevent="endHold" @keydown.enter.prevent="startHoldKey" @keyup.enter.prevent="endHold" @blur="endHold">
+      <img class="micLayer micOuter" src="/icons/Home/Ellipse 1.svg" alt="" />
+      <img class="micLayer micMiddle" src="/icons/Home/Ellipse 2.svg" alt="" />
+      <img class="micLayer micInner" src="/icons/Home/Ellipse 3.svg" alt="" />
       <span class="micIcon" aria-hidden="true"></span>
     </button>
-    <div class="barGroup" aria-hidden="true">
+    <div v-if="!inline" class="barGroup" aria-hidden="true">
       <span v-for="(bar, i) in bars" :key="i" class="micBar" :style="bar"></span>
     </div>
-    <div class="volHead">
+    <div v-if="!inline" class="volHead">
       <span class="volLabel">스피커 음량</span>
       <span class="volValue">{{ volume }}%</span>
     </div>
-    <div class="soundBar">
+    <div v-if="!inline" class="soundBar">
       <button type="button" class="soundIconBtn" aria-label="음량 줄이기" @click="slideVolumeTo(Math.max(volume - 20, 0))">
         <span class="soundIcon soundIconMute" aria-hidden="true"></span>
       </button>
@@ -36,6 +36,10 @@
         <span class="soundIcon soundIconOn" aria-hidden="true"></span>
       </button>
     </div>
+    <template v-if="inline">
+      <div :key="isMicOn ? 'on' : 'off'" class="inlineLabel">{{ isMicOn ? '전송 중' : '누르고 말하기' }}</div>
+      <button type="button" class="inlineBack" @click="emit('close')"><img src="/icons/Common/Arrow.svg" alt="" />뒤로가기</button>
+    </template>
   </div>
 </template>
 
@@ -43,6 +47,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 const emit = defineEmits(['close'])
+const props = defineProps({ inline: Boolean })
 
 const VOLUME_STORAGE_KEY = 'wally:speakerVolume'
 
@@ -92,6 +97,38 @@ let audioContext
 let analyser
 let timeData
 let mediaStream
+let holdActive = false
+let disposed = false
+
+async function beginHold() {
+  if (!props.inline || holdActive) return
+  holdActive = true
+  isMicOn.value = true
+  if (isMicPending.value) return
+  isMicPending.value = true
+  const ready = await startAudioInput()
+  isMicPending.value = false
+  if (!holdActive || disposed) {
+    stopWaveLoop()
+    return
+  }
+  if (ready) startWaveLoop()
+}
+function startHold(event) {
+  if (!props.inline || event.button !== 0) return
+  event.preventDefault()
+  event.currentTarget.setPointerCapture(event.pointerId)
+  void beginHold()
+}
+function startHoldKey(event) {
+  if (props.inline && !event.repeat) void beginHold()
+}
+function endHold() {
+  if (!props.inline) return
+  holdActive = false
+  isMicOn.value = false
+  stopWaveLoop()
+}
 
 const toggleMic = async () => {
   if (isMicPending.value) return
@@ -107,7 +144,8 @@ const toggleMic = async () => {
   isMicPending.value = false
 
   if (!ready) {
-    isMicOn.value = false
+    // 홈 화면의 임시 미리보기: 입력을 사용할 수 없어도 시안 상태를 확인한다.
+    isMicOn.value = props.inline
     return
   }
 
@@ -205,6 +243,8 @@ const stopWaveLoop = () => {
 
 
 onBeforeUnmount(() => {
+  disposed = true
+  holdActive = false
   stopVolumeSlide()
   stopWaveLoop()
 })
@@ -228,6 +268,16 @@ onBeforeUnmount(() => {
   font-family: Malang, "Hancom MalangMalang", sans-serif;
   box-shadow: 0 -1.2rem 2.4rem rgba(45, 41, 38, 0.08);
 }
+.homeDrawer.inlineTalk { height: 23rem; min-height: 23rem; margin: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.inlineTalk .micGroup { top: 2.4rem; width: 12rem; height: 12rem; }
+.inlineTalk .micGroup { touch-action: none; }
+.inlineTalk .micOuter { width: 12rem; height: 12rem; }
+.inlineTalk .micMiddle { width: 10.66rem; height: 10.66rem; }
+.inlineTalk .micInner { width: 10.16rem; height: 10rem; }
+.inlineTalk .micIcon { width: 2.7rem; height: 4rem; }
+.inlineLabel { position: absolute; top: 15rem; left: 0; width: 100%; min-height: 1.8rem; background: var(--home-panel-bg); font-size: 1.2rem; }
+.inlineBack { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .6rem; border: 0; padding: .8rem; background: transparent; color: var(--home-text); font: 1.1rem Malang, sans-serif; cursor: pointer; white-space: nowrap; }
+.inlineBack img { width: 1.2rem; height: 1.2rem; filter: var(--home-icon-filter); }
 
 .closeButton {
   position: absolute;
@@ -358,8 +408,8 @@ body.theme-dark .micMiddle,
   /* 마스크로 그려 색을 상태에 따라 바꿀 수 있게 — 꺼짐: 진갈색, 말하기 중: 주황.
      뒤의 원(Ellipse 3)은 테마와 무관한 크림색 SVG라 본문색 대신 고정 진갈색 토큰을 쓴다. */
   background-color: var(--home-mic-icon);
-  mask: url('/icons/Home/Bar/Mic/Frame.svg') center / contain no-repeat;
-  -webkit-mask: url('/icons/Home/Bar/Mic/Frame.svg') center / contain no-repeat;
+  mask: url('/icons/Home/Frame.svg') center / contain no-repeat;
+  -webkit-mask: url('/icons/Home/Frame.svg') center / contain no-repeat;
   transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
@@ -444,13 +494,13 @@ body.theme-dark .micMiddle,
 }
 
 .soundIconMute {
-  mask: url('/icons/Home/Cam/Cam_SoundMute_Line.svg') center / contain no-repeat;
-  -webkit-mask: url('/icons/Home/Cam/Cam_SoundMute_Line.svg') center / contain no-repeat;
+  mask: url('/icons/Common/Sound_Mute.svg') center / contain no-repeat;
+  -webkit-mask: url('/icons/Common/Sound_Mute.svg') center / contain no-repeat;
 }
 
 .soundIconOn {
-  mask: url('/icons/Home/Cam/Cam_Sound.svg') center / contain no-repeat;
-  -webkit-mask: url('/icons/Home/Cam/Cam_Sound.svg') center / contain no-repeat;
+  mask: url('/icons/Home/Sound.svg') center / contain no-repeat;
+  -webkit-mask: url('/icons/Home/Sound.svg') center / contain no-repeat;
 }
 
 .volRange {

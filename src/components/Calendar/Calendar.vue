@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="[$style.calendar, warmDayMarkers ? $style.warmDayMarkers : '']"
+    :class="[$style.calendar, warmDayMarkers ? $style.warmDayMarkers : '', compact ? $style.compact : '']"
     @click.capture="handleClickCapture"
     @touchstart="handleTouchStart"
     @touchmove="handleTouchMove"
@@ -9,7 +9,7 @@
   >
     <div :class="$style.monthYearLine">
       <img :class="$style.chevronLeftIcon" src="/icons/Calendar/chevron.svg" alt="" @click="prevMonth" />
-      <div :class="$style.month">{{ currentMonth }}월</div>
+      <div :class="$style.month" @click="handleMonthClick" @touchend="handleMonthTouch">{{ currentMonth }}월</div>
       <img :class="[$style.chevronLeftIcon, $style.chevronRight]" src="/icons/Calendar/chevron.svg" alt="" @click="nextMonth" />
     </div>
     <div :class="$style.calwnderLine" />
@@ -24,7 +24,7 @@
           <div
             v-for="(day, j) in week"
             :key="j"
-            :class="$style[getDayClass(day, j)]"
+            :class="[$style[getDayClass(day, j)], day === null && compact ? $style.adjacentDate : '']"
             @click="selectDate(day)"
           >
             <div
@@ -41,7 +41,7 @@
                 aria-hidden="true"
               />
               <div :class="[isToday(day) ? $style.div23 : $style.div, hasLogDate(day) ? $style.logDateNumber : '']">
-                {{ day !== null ? day : '' }}
+                {{ day !== null ? day : compact ? adjacentDay(i, j) : '' }}
               </div>
               <span v-if="hasPlanDate(day)" :class="$style.planDot" />
             </div>
@@ -66,6 +66,7 @@ import { dateObjectToKey } from '@/utils/date'
 
 defineProps({
   warmDayMarkers: Boolean,
+  compact: Boolean,
 })
 
 const emit = defineEmits(['selectDate'])
@@ -84,6 +85,8 @@ let swipeActive = false
 let swipeCancelled = false
 let ignoreNextClick = false
 let clickResetTimer = null
+let lastMonthTap = 0
+let lastMonthClick = 0
 const SWIPE_THRESHOLD = 52
 
 const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
@@ -105,6 +108,12 @@ const calendarWeeks = computed(() => {
   }
   return weeks
 })
+
+function adjacentDay(weekIndex, dayIndex) {
+  const firstDay = new Date(currentYear.value, currentMonth.value - 1, 1).getDay()
+  const offset = weekIndex * 7 + dayIndex - firstDay + 1
+  return new Date(currentYear.value, currentMonth.value - 1, offset).getDate()
+}
 
 const isToday = (day) =>
   day !== null &&
@@ -171,6 +180,40 @@ const prevMonth = () => {
 const nextMonth = () => {
   if (currentMonth.value === 12) { currentMonth.value = 1; currentYear.value++ }
   else currentMonth.value++
+}
+
+function goToToday() {
+  const today = new Date()
+  currentYear.value = today.getFullYear()
+  currentMonth.value = today.getMonth() + 1
+  selectedDay.value = today.getDate()
+  hasUserSelectedDate.value = true
+  emit('selectDate', { year: currentYear.value, month: currentMonth.value, day: selectedDay.value })
+}
+
+function handleMonthTouch(event) {
+  if (swipeCancelled || !swipeActive || event.changedTouches.length !== 1) return
+  const touch = event.changedTouches[0]
+  if (Math.abs(touch.clientX - swipeStartX) > 10 || Math.abs(touch.clientY - swipeStartY) > 10) return
+  const now = Date.now()
+  if (lastMonthTap && now - lastMonthTap < 400) {
+    lastMonthTap = 0
+    event.preventDefault()
+    goToToday()
+  } else {
+    lastMonthTap = now
+  }
+}
+
+function handleMonthClick(event) {
+  if (event.sourceCapabilities?.firesTouchEvents || event.pointerType === 'touch') return
+  const now = Date.now()
+  if (event.detail >= 2 || (lastMonthClick && now - lastMonthClick < 400)) {
+    lastMonthClick = 0
+    goToToday()
+  } else {
+    lastMonthClick = now
+  }
 }
 
 function handleTouchStart(event) {
@@ -446,6 +489,7 @@ function handleClickCapture(event) {
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: translateY(calc(0.125rem - 2.7083%));
   width: 100%;
   height: 100%;
   box-sizing: border-box;
@@ -483,6 +527,27 @@ function handleClickCapture(event) {
   box-sizing: border-box;
   pointer-events: none;
 }
+.compact {
+  width: calc(100% - 4rem);
+  margin: .8rem 2rem 0;
+  border-radius: 1rem;
+  padding: .3rem 0;
+  gap: .6rem;
+  font: 1.5rem 'Malang', sans-serif;
+}
+.compact .monthYearLine { padding: 1.2rem 2.4rem; gap: .75rem; }
+.compact .chevronLeftIcon { width: 1.8rem; height: 1.8rem; }
+.compact .calwnderLine { margin: 0 2.4rem; }
+.compact .dayDate { gap: .3rem; font: 1.067rem 'Bazzi', sans-serif; }
+.compact .dayLine { padding: .6rem 2.4rem; }
+.compact .dateLine { font: 1.264rem 'Malang', sans-serif; }
+.compact .dateNumberLine01 { padding: .3rem 2.4rem; }
+.compact .date, .compact .date2, .compact .date7, .compact .date23 { height: 3.15rem; font-size: 1.264rem; }
+.compact .dateFace, .compact .div23, .compact .selected { width: 3.15rem; height: 3.15rem; font-size: 1.264rem; }
+.compact .div, .compact .div23, .compact .logDateNumber { font-size: 1.264rem; line-height: 1.649rem; }
+.compact .adjacentDate { opacity: .3; cursor: default; }
+.compact .adjacentDate:first-child { color: var(--calendar-accent); }
+.compact .adjacentDate:last-child { color: var(--calendar-saturday); }
 @media (min-width: 48rem) and (orientation: portrait) {
   .calendar {
     font-size: 1.95rem;

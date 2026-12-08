@@ -11,6 +11,7 @@ import {
 const MINUTE_MS = 60 * 1000
 const ALARM_OFFSET_MINUTES = Object.freeze({
   '없음': null,
+  '정각': 0,
   '5분 전': 5,
   '10분 전': 10,
   '15분 전': 15,

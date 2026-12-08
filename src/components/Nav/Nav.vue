@@ -21,8 +21,8 @@ const route = useRoute()
 
 const tabs = [
   { label: '홈',     path: ROUTES.HOME,     iconOn: '/icons/Nav/Home_On.svg',     iconOff: '/icons/Nav/Home_Off.svg' },
-  { label: '캘린더', path: ROUTES.SCHEDULE, iconOn: '/icons/Nav/Calendar_On.svg', iconOff: '/icons/Nav/Calendar_Off.svg' },
-  { label: '분석',   path: ROUTES.ANALYSIS, iconOn: '/icons/Nav/Analysis_On.svg', iconOff: '/icons/Nav/Analysis_Off.svg' },
+  { label: '기록',   path: ROUTES.ANALYSIS, iconOn: '/icons/Nav/Analysis_On.svg', iconOff: '/icons/Nav/Analysis_Off.svg' },
+  { label: '일정',   path: ROUTES.SCHEDULE, iconOn: '/icons/Nav/Calendar_On.svg', iconOff: '/icons/Nav/Calendar_Off.svg' },
   { label: '설정',   path: ROUTES.SETTINGS, iconOn: '/icons/Nav/Setting_On.svg',  iconOff: '/icons/Nav/Setting_Off.svg' },
 ]
 

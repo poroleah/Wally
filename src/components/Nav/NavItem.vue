@@ -4,7 +4,8 @@
     class="nav-item"
     :class="{ active: isActive }"
   >
-    <img class="nav-icon" :src="isActive ? iconOn : iconOff" alt="" aria-hidden="true" />
+    <span v-if="isActive" class="nav-icon nav-icon-active" :style="{ maskImage: `url('${iconOn}')`, WebkitMaskImage: `url('${iconOn}')` }" aria-hidden="true"></span>
+    <img v-else class="nav-icon" :src="iconOff" alt="" aria-hidden="true" />
     <span>{{ label }}</span>
   </RouterLink>
 </template>
@@ -45,7 +46,7 @@ defineProps({
 }
 
 .nav-item.active {
-  color: var(--nav-active);
+  color: #FFB085;
 }
 
 .nav-icon {
@@ -55,6 +56,17 @@ defineProps({
   flex-shrink: 0;
   object-fit: contain;
   filter: var(--nav-icon-filter);
+}
+
+.nav-icon-active {
+  background-color: #FFB085;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  filter: none;
 }
 
 .nav-item > span:not(.nav-icon) {

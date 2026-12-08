@@ -4,7 +4,7 @@
       <img :class="$style.backIcon" src="/icons/Setting/Arrow.svg" alt="뒤로가기" @click="emit('close')" />
       <b :class="$style.title">알림</b>
       <button :class="$style.trashButton" type="button" aria-label="알림 삭제" @click="!clearing && emit('clear')">
-        <img :class="$style.trashIcon" src="/icons/Calendar/Plan/Trash.svg" alt="" />
+        <img :class="$style.trashIcon" src="/icons/Calendar/Trash.svg" alt="" />
       </button>
     </div>
     <div :class="$style.tabs">

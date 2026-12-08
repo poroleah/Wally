@@ -157,7 +157,6 @@ async function apply(patch) {
     if (res.ok) {
       applyBody(await res.json())
       lastAppliedAt = Date.now()
-      if (body.power === false) showToast('devPowerOff')
       return true
     }
     if (res.status === 401) return false
