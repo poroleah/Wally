@@ -17,7 +17,7 @@
 import { computed } from 'vue'
 
 const props = defineProps({ alarm: Object })
-const isBoneIcon = computed(() => props.alarm?.icon === '/icons/Calendar/Bone.svg')
+const isBoneIcon = computed(() => props.alarm?.type === '일정' || props.alarm?.icon === '/icons/Calendar/Bone.svg')
 const isThemeIcon = computed(() => props.alarm?.icon?.startsWith('/icons/Alarm/'))
 const themeIconSources = computed(() => ({
   light: props.alarm?.icon,

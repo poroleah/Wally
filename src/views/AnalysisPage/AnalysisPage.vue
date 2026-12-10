@@ -52,15 +52,20 @@
       </AnalysisToday>
       <section :class="$style.behaviorCard">
         <button type="button" :class="$style.behaviorHead" :aria-expanded="behaviorOpen" @click="behaviorOpen = !behaviorOpen">
-          <span>행동 감지</span><small>{{ !behaviorSettings.enabled ? '집계 꺼짐' : behaviorError ? '불러오기 실패' : behaviorLoading ? '불러오는 중' : behaviorIncomplete ? '일부 영상 판정 불가' : '저장된 영상 기준' }}</small><img src="/icons/Common/Arrow_Thin.svg" :class="[$style.behaviorArrow, behaviorOpen && $style.weekArrowOpen]" alt="" />
+          <span>행동 감지</span><small>{{ !behaviorSettings.enabled ? '0건' : behaviorError ? '불러오기 실패' : behaviorLoading ? '불러오는 중' : behaviorIncomplete ? '일부 영상 판정 불가' : '저장된 영상 기준' }}</small><img src="/icons/Common/Arrow_Thin.svg" :class="[$style.behaviorArrow, behaviorOpen && $style.weekArrowOpen]" alt="" />
         </button>
         <div :class="$style.behaviorItems">
           <div v-for="item in BEHAVIOR_TYPES" :key="item.key">
-            <span>{{ item.label }}</span><strong>{{ behaviorSettings.enabled && !behaviorLoading && !behaviorError && behaviorSettings.selected.includes(item.key) ? behaviorCounts[item.key] : '-' }}<small>회</small></strong>
+            <span>{{ item.label }}</span><strong>{{ !behaviorSettings.enabled ? 0 : !behaviorLoading && !behaviorError && behaviorSettings.selected.includes(item.key) ? behaviorCounts[item.key] : '-' }}<small>회</small></strong>
           </div>
         </div>
         <div v-if="behaviorOpen" :class="$style.behaviorDetail">
-          <p>저장된 영상의 행동 목록을 기준으로 집계합니다.<br />실제 행동 횟수와는 차이가 있습니다.</p>
+          <template v-if="!behaviorSettings.enabled">
+            <div :class="$style.behaviorDonut" aria-hidden="true" />
+            <div :class="$style.behaviorLegend"><span v-for="item in BEHAVIOR_TYPES" :key="item.key">{{ item.label }}</span></div>
+            <p>행동 감지 빈도를 비교하여 그래프로 표시합니다.<br />실제 행동 횟수와는 차이가 있습니다.</p>
+          </template>
+          <p v-else>저장된 영상의 행동 목록을 기준으로 집계합니다.<br />실제 행동 횟수와는 차이가 있습니다.</p>
         </div>
       </section>
       <button type="button" :class="$style.questionnaire" @click="questionnaireOpen = true">간이 문진표</button>
@@ -363,7 +368,7 @@ const shiftDate = (days) => {
 .behaviorItems strong { font-family: 'MalangBold', sans-serif; font-size: 1.6rem; font-weight: bold; }
 .behaviorItems strong small { font-family: 'Malang', sans-serif; font-size: 1rem; font-weight: normal; }
 .behaviorDetail { display: flex; flex-direction: column; align-items: center; padding-top: 2.8rem; color: var(--log-muted); text-align: center; }
-.behaviorDonut { display: block; width: 9rem; height: 9rem; object-fit: contain; }
+.behaviorDonut { width: 9rem; height: 9rem; border-radius: 50%; background: conic-gradient(#ffb085 0 39%, var(--log-surface) 39% 40%, #ffe5d4 40% 75%, var(--log-surface) 75% 76%, #ffd6bd 76% 90%, var(--log-surface) 90% 91%, #ffb085 91% 99%, var(--log-surface) 99%); -webkit-mask: radial-gradient(circle, transparent 34%, #000 35%); mask: radial-gradient(circle, transparent 34%, #000 35%); }
 .behaviorLegend { display: flex; gap: 1.1rem; margin-top: 1rem; font-size: 0.6rem; color: var(--log-text); }
 .behaviorLegend span::before { content: ''; display: inline-block; width: 0.4rem; height: 0.4rem; margin-right: 0.2rem; border-radius: 0.1rem; background: #ffb085; }
 .behaviorLegend span:nth-child(2)::before { background: #ffe5d4; }

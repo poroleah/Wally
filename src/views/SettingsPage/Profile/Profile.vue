@@ -11,10 +11,10 @@
             <label :class="$style.infoRow"><span>이름</span><input v-model="name" placeholder="이름 입력" /></label>
             <div :class="$style.dateRow"><button type="button" :class="$style.infoRow" @click.stop="showCalendar = !showCalendar"><span>생일</span><span :class="$style.valueGroup"><span :class="[$style.rowValue, selectedDate && $style.valueFilled, !selectedDate && $style.datePlaceholder]">{{ selectedDateLabel || '선택' }} <small v-if="selectedAge">{{ selectedAge }}</small></span><span :class="$style.chevron" /></span></button><Transition name="cal-drop"><div v-if="showCalendar" :class="$style.calendarInline" @click.stop><Calendar :initial-date="selectedDate" compact warm-day-markers @selectDate="onSelectDate" /></div></Transition></div>
             <button type="button" :class="$style.infoRow" @click="showSelect = true"><span>견종</span><span :class="[$style.rowValue, selectedBreed && $style.secondaryValue]">{{ selectedBreed || '견종 선택' }}</span></button>
-            <button type="button" :class="$style.infoRow" :aria-expanded="genderOpen" @click="genderOpen = !genderOpen"><span>성별</span><span :class="$style.valueGroup"><span :class="[$style.rowValue, selectedGender && $style.secondaryValue]">{{ selectedGender || '선택' }}</span><span :class="$style.chevron" /></span></button>
-            <div :class="[$style.choiceExpand, genderOpen && $style.choiceExpandOpen]" :inert="!genderOpen"><div :class="$style.choiceClip"><div :class="$style.choiceGroup" role="radiogroup" aria-label="성별"><label v-for="option in ['수컷', '암컷']" :key="option" :class="[$style.choice, selectedGender === option && $style.choiceSelected]"><input v-model="selectedGender" type="radio" name="profile-gender" :value="option" @click="genderOpen = false" /><span :class="$style.choiceIcon" /><span>{{ option }}</span></label></div></div></div>
-            <button type="button" :class="$style.infoRow" :aria-expanded="neuteredOpen" @click="neuteredOpen = !neuteredOpen"><span>중성화 여부</span><span :class="$style.valueGroup"><span :class="[$style.rowValue, selectedNeutered && $style.secondaryValue]">{{ selectedNeutered || '선택' }}</span><span :class="$style.chevron" /></span></button>
-            <div :class="[$style.choiceExpand, neuteredOpen && $style.choiceExpandOpen]" :inert="!neuteredOpen"><div :class="$style.choiceClip"><div :class="$style.choiceGroup" role="radiogroup" aria-label="중성화 여부"><label v-for="option in ['예', '아니오']" :key="option" :class="[$style.choice, selectedNeutered === option && $style.choiceSelected]"><input v-model="selectedNeutered" type="radio" name="profile-neutered" :value="option" @click="neuteredOpen = false" /><span :class="$style.choiceIcon" /><span>{{ option }}</span></label></div></div></div>
+            <button type="button" :class="$style.infoRow" :aria-expanded="genderOpen" @click="toggleChoice('gender')"><span>성별</span><span :class="$style.valueGroup"><span :class="[$style.rowValue, selectedGender && $style.secondaryValue]">{{ selectedGender || '선택' }}</span><span :class="$style.chevron" /></span></button>
+            <div :class="[$style.choiceExpand, genderOpen && $style.choiceExpandOpen]" :inert="!genderOpen"><div :class="$style.choiceClip"><div :class="$style.choiceGroup" role="radiogroup" aria-label="성별"><label v-for="option in ['수컷', '암컷']" :key="option" :class="[$style.choice, selectedGender === option && $style.choiceSelected]"><input v-model="selectedGender" type="radio" name="profile-gender" :value="option" @click="scheduleChoiceClose('gender')" /><span :class="$style.choiceIcon" /><span>{{ option }}</span></label></div></div></div>
+            <button type="button" :class="$style.infoRow" :aria-expanded="neuteredOpen" @click="toggleChoice('neutered')"><span>중성화 여부</span><span :class="$style.valueGroup"><span :class="[$style.rowValue, selectedNeutered && $style.secondaryValue]">{{ selectedNeutered || '선택' }}</span><span :class="$style.chevron" /></span></button>
+            <div :class="[$style.choiceExpand, neuteredOpen && $style.choiceExpandOpen]" :inert="!neuteredOpen"><div :class="$style.choiceClip"><div :class="$style.choiceGroup" role="radiogroup" aria-label="중성화 여부"><label v-for="option in ['예', '아니오']" :key="option" :class="[$style.choice, selectedNeutered === option && $style.choiceSelected]"><input v-model="selectedNeutered" type="radio" name="profile-neutered" :value="option" @click="scheduleChoiceClose('neutered')" /><span :class="$style.choiceIcon" /><span>{{ option }}</span></label></div></div></div>
           </div>
           <div :class="$style.notesCard"><label for="profile-notes">성격, 습관, 주의할 점 등을 기록하세요.</label><textarea id="profile-notes" v-model="selectedNotes" placeholder="우리 아이를 기록해 주세요!" /></div>
         </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import Calendar from '@/components/Calendar.vue'
 import { useProfile } from '@/composables/useProfile'
 import { formatPetAge } from '@/utils/date'
@@ -66,9 +66,32 @@ const selectedGender = ref('')
 const selectedNeutered = ref('')
 const genderOpen = ref(false)
 const neuteredOpen = ref(false)
+const choiceCloseTimers = { gender: null, neutered: null }
+function toggleChoice(kind) {
+  clearTimeout(choiceCloseTimers[kind])
+  choiceCloseTimers[kind] = null
+  if (kind === 'gender') genderOpen.value = !genderOpen.value
+  else neuteredOpen.value = !neuteredOpen.value
+}
+function scheduleChoiceClose(kind) {
+  clearTimeout(choiceCloseTimers[kind])
+  choiceCloseTimers[kind] = setTimeout(() => {
+    if (kind === 'gender') genderOpen.value = false
+    else neuteredOpen.value = false
+    choiceCloseTimers[kind] = null
+  }, 450)
+}
+function clearChoiceTimers() {
+  for (const kind of Object.keys(choiceCloseTimers)) {
+    clearTimeout(choiceCloseTimers[kind])
+    choiceCloseTimers[kind] = null
+  }
+}
+onBeforeUnmount(clearChoiceTimers)
 const selectedNotes = ref('')
 
 watch(() => props.modelValue, (val) => {
+  clearChoiceTimers()
   if (val) {
     name.value = profileName.value
     previewUrl.value = profileImg.value !== '/icons/Setting/Profile_Img.svg' ? profileImg.value : null

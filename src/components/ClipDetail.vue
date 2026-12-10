@@ -27,11 +27,11 @@
                 <img src="/icons/Brand/Logo_Mark_Dark.svg" :class="$style.loadingLogo" alt="" />
               </div>
               <div :class="$style.clipOverlay">
-                <button type="button" :class="$style.iconBtn" aria-label="음소거" @click.stop="toggleMuted">
-                  <img :src="isMuted ? '/icons/Log/Sound_Mute_Log.svg' : '/icons/Log/Sound_On.svg'" :class="$style.soundIcon" alt="" />
+                <button type="button" :class="$style.iconBtn" :aria-label="isMuted ? '소리 켜기' : '소리 끄기'" @click.stop="toggleMuted">
+                  <img :src="isMuted ? '/icons/Common/Sound_Mute.svg?v=2' : '/icons/Home/Sound.svg?v=2'" :class="$style.soundIcon" alt="" />
                 </button>
                 <button type="button" :class="[$style.iconBtn, isExpandPressed && $style.iconBtnPressed]" aria-label="확대" @click.stop="openExpanded">
-                  <img src="/icons/Log/Zoom_Log.svg" :class="$style.soundIcon" alt="" />
+                  <img src="/icons/Home/Zoom.svg?v=2" :class="$style.soundIcon" alt="" />
                 </button>
               </div>
             </div>
@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--log-surface-soft);
+  background: transparent;
   cursor: pointer;
   transition: transform 0.14s ease, filter 0.14s ease;
   -webkit-tap-highlight-color: transparent;
