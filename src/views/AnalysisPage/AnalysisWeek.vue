@@ -1,7 +1,6 @@
 <template>
   <section :class="$style.card">
     <div :class="$style.head">
-      <span :class="$style.title">주간 활동</span>
       <span :class="$style.legend">
         <svg :class="$style.legendLine" viewBox="0 0 17 2" aria-hidden="true">
           <line x1="0" y1="1" x2="17" y2="1" stroke="currentColor" stroke-width="0.9" stroke-dasharray="4 2.5" />
@@ -75,11 +74,11 @@ const lastPoint = computed(() => points.value[points.value.length - 1] || null)
 .card {
   position: relative;
   flex-shrink: 0;
-  height: 18.8rem;
-  padding: 0 2rem;
+  height: 14.1rem;
+  padding: 0;
   box-sizing: border-box;
   border-radius: 1rem;
-  background-color: var(--log-bg);
+  background-color: var(--log-surface);
   color: var(--log-text);
   font-family: 'Malang', sans-serif;
 }
@@ -87,7 +86,7 @@ const lastPoint = computed(() => points.value[points.value.length - 1] || null)
 /* 시안 좌표: 제목 top 49.76px(1.57rem), 범례 top 53.93px(1.7rem), 그래프 top 149.09px(4.7rem) */
 .head {
   position: relative;
-  height: 4.7rem;
+  height: 2.4rem;
 }
 .title {
   position: absolute;
@@ -98,7 +97,7 @@ const lastPoint = computed(() => points.value[points.value.length - 1] || null)
 }
 .legend {
   position: absolute;
-  top: 1.7rem;
+  top: 0;
   right: 0;
   display: inline-flex;
   align-items: center;
@@ -116,7 +115,7 @@ const lastPoint = computed(() => points.value[points.value.length - 1] || null)
 
 .chart {
   position: relative;
-  height: 10.9rem;
+  height: 9.9rem;
 }
 .svg {
   position: absolute;

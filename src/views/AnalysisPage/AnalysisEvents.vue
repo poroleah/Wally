@@ -1,6 +1,6 @@
 <template>
   <section :class="$style.events">
-    <p v-if="items.length > 0" :class="$style.summary">총 {{ items.length }}건의 이벤트가 감지됐어요.</p>
+    <p :class="[$style.summary, items.length > 0 && $style.summaryWithItems]">영상 {{ items.length }}개</p>
 
     <div :class="$style.listWrapper">
       <div :class="[$style.list, hasStateText && $style.stateList]">
@@ -9,7 +9,8 @@
           <div :class="$style.timelineDot" />
         </template>
         <div v-if="hasStateText" :class="$style.stateText">
-          발견된 이벤트가 없어요..
+          <img src="/icons/Analysis/Video.svg" alt="" />
+          <span>저장된 영상이 없습니다.</span>
         </div>
         <template v-else>
           <LogItem
@@ -22,6 +23,7 @@
             :mediaType="item.mediaType"
             :detail="item.detail"
             :isLast="index === items.length - 1"
+            :class="$style.eventItem"
           />
         </template>
       </div>
@@ -75,12 +77,14 @@ watch(() => props.date, load)
 }
 .summary {
   margin: 0 2rem;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   line-height: 1.5;
   color: var(--log-text);
   opacity: 0.8;
-  text-align: center;
+  text-align: left;
 }
+.summaryWithItems { opacity: 1; }
+.eventItem :deep(b) { font-family: 'MalangBold', sans-serif; font-size: 1.4rem; font-weight: bold; }
 .listWrapper {
   position: relative;
   display: flex;
@@ -125,11 +129,14 @@ watch(() => props.date, load)
   margin: 0 2rem 0 0;
   color: var(--log-muted);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 1.6rem;
+  gap: 2.4rem;
+  font-size: 1.4rem;
   text-align: center;
 }
+.stateText img { width: 4.3rem; height: 3.7rem; object-fit: contain; opacity: 0.5; filter: var(--log-icon-filter); }
 
 @media (min-width: 48rem) and (orientation: portrait) {
   .summary { font-size: 1.45rem; }

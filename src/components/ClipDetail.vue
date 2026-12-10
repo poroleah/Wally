@@ -69,7 +69,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import SheetHeader from '@/components/Sheet/SheetHeader.vue'
+import SheetHeader from '@/components/SheetHeader.vue'
 
 const props = defineProps({ modelValue: Boolean, clip: String, mediaType: String, detail: String, description: String, analysisText: String, summary: String })
 const emit = defineEmits(['update:modelValue'])

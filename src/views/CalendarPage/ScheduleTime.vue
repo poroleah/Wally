@@ -60,8 +60,8 @@
 
 <script setup>
 import { ref, watch, onBeforeUnmount } from 'vue'
-import TimeWheelPicker from '@/views/common/TimeWheelPicker.vue'
-import { formatTime as displayTime } from '@/views/common/formatTime'
+import TimeWheelPicker from '@/components/TimeWheelPicker.vue'
+import { formatTime as displayTime } from '@/utils/formatTime'
 
 const props = defineProps({ selectedDate: Object, initialValue: Object })
 

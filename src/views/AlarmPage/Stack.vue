@@ -38,7 +38,7 @@ const { settings } = useAlarmSettings()
 
 const DISMISSED_ALARM_IDS_STORAGE_KEY = 'wally:dismissedAlarmIds:v2'
 const ALARM_HISTORY_START = new Date(2020, 0, 1)
-const MAX_ALARM_STACK = 20
+const MAX_ALARM_STACK = 40
 const CLEAR_BASE_EXIT_MS = 160
 const CLEAR_BASE_GAP_MS = 80
 const CLEAR_MIN_EXIT_MS = 40
@@ -106,7 +106,7 @@ const alarms = computed(() => [
 ])
 
 const filtered = computed(() => (
-  props.activeTab === '전체' ? alarms.value : alarms.value.filter(a => a.type === props.activeTab)
+  props.activeTab === '전체' ? alarms.value : alarms.value.filter(a => a.type === (props.activeTab === '이벤트' ? '이상행동' : props.activeTab))
 ))
 
 const visibleAlarms = computed(() => (

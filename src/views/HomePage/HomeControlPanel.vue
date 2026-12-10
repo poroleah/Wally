@@ -107,7 +107,7 @@ import { usePtz } from '@/composables/usePtz'
 import { useRealtimeEvents } from '@/composables/useRealtimeEvents'
 import { usePresetMeta } from '@/composables/usePresetMeta'
 import HomeTalkDrawer from './HomeTalkDrawer.vue'
-import TimeWheelPicker from '@/views/common/TimeWheelPicker.vue'
+import TimeWheelPicker from '@/components/TimeWheelPicker.vue'
 import { LIGHT_BRIGHTNESS_LEVELS, LIGHT_BRIGHTNESS_STEP, PATROL_INTERVALS, PATROL_PENDING_TIMEOUT_MS, PAGE_SWIPE_THRESHOLD_PX, SWIPE_CLICK_GUARD_MS } from './homeControlConfig'
 
 const { device, locked, refresh, apply } = useDevices()

@@ -36,6 +36,9 @@ const name = ref(storedProfile.name || '')
 const profileImg = ref(storedProfile.profileImg || DEFAULT_PROFILE_IMG)
 const breed = ref(storedProfile.breed || '')
 const birthday = ref(storedProfile.birthday || null)
+const gender = ref(storedProfile.gender || '')
+const neutered = ref(storedProfile.neutered || '')
+const notes = ref(storedProfile.notes || '')
 const searchHistory = ref(Array.isArray(storedProfile.searchHistory) ? storedProfile.searchHistory : [])
 
 function snapshot() {
@@ -44,6 +47,9 @@ function snapshot() {
     profileImg: profileImg.value || DEFAULT_PROFILE_IMG,
     breed: breed.value,
     birthday: birthday.value,
+    gender: gender.value,
+    neutered: neutered.value,
+    notes: notes.value,
     searchHistory: searchHistory.value,
   }
 }
@@ -62,6 +68,9 @@ function applyProfile(profile = {}) {
   if (profile.profileImg !== undefined) profileImg.value = profile.profileImg || DEFAULT_PROFILE_IMG
   if (profile.breed !== undefined) breed.value = profile.breed || ''
   if (profile.birthday !== undefined) birthday.value = profile.birthday || null
+  if (profile.gender !== undefined) gender.value = profile.gender || ''
+  if (profile.neutered !== undefined) neutered.value = profile.neutered || ''
+  if (profile.notes !== undefined) notes.value = profile.notes || ''
   if (Array.isArray(profile.searchHistory)) searchHistory.value = profile.searchHistory
 }
 
@@ -111,7 +120,7 @@ async function loadProfile() {
   }
 }
 
-watch([name, profileImg, breed, birthday, searchHistory], () => {
+watch([name, profileImg, breed, birthday, gender, neutered, notes, searchHistory], () => {
   writeCache()
   scheduleServerSave()
 }, { deep: true })
@@ -129,5 +138,5 @@ function startProfileSync() {
 
 export function useProfile() {
   startProfileSync()
-  return { name, profileImg, breed, birthday, searchHistory, applyProfile, loadProfile }
+  return { name, profileImg, breed, birthday, gender, neutered, notes, searchHistory, applyProfile, loadProfile }
 }

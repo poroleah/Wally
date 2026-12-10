@@ -13,7 +13,7 @@
       :key="index"
       :class="[$style.calendarPlan, $style.planItem, plan.completed && $style.completed]"
     >
-      <button type="button" :class="$style.check" :aria-label="`${plan.title} 완료 표시`" :aria-pressed="Boolean(plan.completed)" @click="toggleComplete(plan, index)"><img :src="plan.completed ? '/icons/Calendar/Checkbox.svg' : '/icons/Calendar/Checkbox_Off.svg'" alt="" /></button>
+      <button type="button" :class="$style.check" :aria-label="`${plan.title} 완료 표시`" :aria-pressed="Boolean(plan.completed)" @click="toggleComplete(plan, index)"><img :src="plan.completed ? '/icons/Common/Checkbox.svg' : '/icons/Common/Checkbox_Off.svg'" alt="" /></button>
       <div :class="$style.planContent" @click="openEdit(index)">
         <span :class="$style.title">{{ plan.title }}</span>
         <span :class="$style.meta">{{ planMeta(plan) }}</span>
@@ -35,7 +35,7 @@ import { ref, computed, onBeforeUnmount } from 'vue'
 import ScheduleForm from './ScheduleForm.vue'
 import { usePlans } from '@/composables/usePlans'
 import { dateObjectToKey } from '@/utils/date'
-import { formatTime } from '@/views/common/formatTime'
+import { formatTime } from '@/utils/formatTime'
 
 const props = defineProps({ selectedDate: Object })
 

@@ -6,7 +6,7 @@
         <span aria-hidden="true"></span>
       </button>
     </header>
-    <Calendar :selectedDate="selectedDate" warm-day-markers compact @selectDate="onSelectDate" />
+    <Calendar :selectedDate="selectedDate" warm-day-markers compact double-tap-today @selectDate="onSelectDate" />
     <section :class="$style.scheduleSection">
       <SelectedDate :selectedDate="selectedDate" />
       <ScheduleList ref="scheduleList" :selectedDate="selectedDate" />
@@ -17,7 +17,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import Calendar from '@/components/Calendar/Calendar.vue'
+import Calendar from '@/components/Calendar.vue'
 import SelectedDate from './SelectedDate.vue'
 import ScheduleList from './ScheduleList.vue'
 
@@ -51,7 +51,7 @@ watch(() => route.query.date, (value) => {
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px);
-  background-color: var(--calendar-border);
+  background-color: var(--calendar-bg);
   color: var(--calendar-text);
 }
 .header { height: 6rem; flex: 0 0 6rem; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; box-sizing: border-box; }

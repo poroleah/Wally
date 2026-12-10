@@ -25,3 +25,9 @@ export function parseIsoDate(iso) {
   const [y, m, d] = String(iso).split('-').map(Number)
   return new Date(y, m - 1, d)
 }
+
+export function formatPetAge(birthday, today = new Date()) {
+  if (!birthday?.year || !birthday?.month || !birthday?.day) return ''
+  const months = (today.getFullYear() - birthday.year) * 12 + today.getMonth() + 1 - birthday.month - (today.getDate() < birthday.day ? 1 : 0)
+  return months < 0 ? '' : `${Math.floor(months / 12)}년 ${months % 12}개월`
+}

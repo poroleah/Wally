@@ -46,7 +46,7 @@
             </div>
 
             <div v-if="props.initialValue" :class="$style.deleteBtn" @click="onDelete">
-              <img :class="$style.iconTrash" src="/icons/Calendar/Trash.svg" alt="" />
+              <img :class="$style.iconTrash" src="/icons/Common/Trash.svg" alt="" />
               <div :class="$style.deleteText">삭제</div>
             </div>
           </div>
@@ -60,7 +60,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cancelAlarm, schedulePlanAlarm } from '@/utils/alarm.js'
 import ScheduleTime from './ScheduleTime.vue'
-import OptionWheelPicker from '@/views/common/OptionWheelPicker.vue'
+import OptionWheelPicker from '@/components/OptionWheelPicker.vue'
 import { DAY_NAMES, REPEAT_OPTIONS } from '@/constants'
 
 const props = defineProps({ modelValue: Boolean, initialValue: [String, Object], selectedDate: Object })
@@ -175,14 +175,14 @@ onBeforeUnmount(() => {
 .sheet {
   --sheet-action-color: var(--calendar-accent);
   position: fixed;
+  top: env(safe-area-inset-top, 0px);
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 201;
   width: 100%;
-  height: 100%;
   background-color: var(--calendar-bg);
-  border-radius: 0;
+  border-radius: 3rem 3rem 0 0;
   overflow: hidden;
   font-size: var(--fluid-text-sm);
   color: var(--calendar-text);
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 }
 .body {
   position: absolute;
-  top: calc(var(--fluid-sheet-header-h) + env(safe-area-inset-top));
+  top: var(--fluid-sheet-header-h);
   left: 0;
   right: 0;
   bottom: 0;
@@ -202,11 +202,11 @@ onBeforeUnmount(() => {
   gap: 2.4rem;
   padding: 1.2rem 2rem 2rem;
 }
-.header { height: calc(var(--fluid-sheet-header-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 2rem 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; box-sizing: border-box; }
-.header strong { font-size: 1.6rem; color: var(--calendar-text); }
+.header { height: var(--fluid-sheet-header-h); padding: 0 2rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; box-sizing: border-box; }
+.header strong { font-family: 'MalangBold', sans-serif; font-weight: normal; font-size: 1.6rem; color: var(--calendar-text); }
 .close { justify-self: start; border: 0; padding: 0; background: transparent; width: 2.4rem; height: 2.4rem; }
 .close img { display: block; width: 100%; height: 100%; filter: var(--calendar-icon-filter); }
-.save { justify-self: end; border: 0; border-radius: 1rem; padding: .35rem .7rem; background: var(--calendar-accent); color: #fffbf5; font: 1.6rem 'Malang', sans-serif; }
+.save { justify-self: end; border: 0; border-radius: 1rem; padding: .35rem .7rem; background: #ffb085; color: #fffbf5; font: 1.6rem 'Malang', sans-serif; }
 .dateLabel { color: var(--calendar-muted); font-size: 1.6rem; line-height: 2.2rem; margin-bottom: .8rem; }
 .planOne {
   position: relative;

@@ -3,7 +3,7 @@
     <span v-if="isBoneIcon" :class="[$style.icon, $style.boneIcon]" aria-hidden="true" />
     <img v-else v-theme-src="themeIconSources" :class="[$style.icon, isThemeIcon ? $style.themeIcon : null]" :src="alarm.icon" alt="" />
     <div :class="$style.body">
-      <b :class="$style.title">{{ alarm.title }}</b>
+      <b :class="$style.title">{{ alarm.type === '일정' ? '일정' : alarm.title }}</b>
       <div :class="$style.content">{{ alarm.content }}</div>
     </div>
     <div :class="$style.timeGroup">
@@ -18,7 +18,7 @@ import { computed } from 'vue'
 
 const props = defineProps({ alarm: Object })
 const isBoneIcon = computed(() => props.alarm?.icon === '/icons/Calendar/Bone.svg')
-const isThemeIcon = computed(() => props.alarm?.icon?.startsWith('/icons/Alarm/') || isBoneIcon.value)
+const isThemeIcon = computed(() => props.alarm?.icon?.startsWith('/icons/Alarm/'))
 const themeIconSources = computed(() => ({
   light: props.alarm?.icon,
   dark: props.alarm?.icon,

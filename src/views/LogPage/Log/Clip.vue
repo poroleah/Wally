@@ -27,7 +27,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import ClipDetail from '@/components/Media/ClipDetail.vue'
+import ClipDetail from '@/components/ClipDetail.vue'
 const props = defineProps({ clip: String, thumbnail: String, mediaType: String, detail: String })
 const videoRef = ref(null)
 const capturedThumbnail = ref('')

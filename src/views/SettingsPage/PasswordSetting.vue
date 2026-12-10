@@ -1,13 +1,15 @@
 <template>
   <Teleport to="body">
+    <div v-if="modelValue" :class="$style.pageBackdrop" aria-hidden="true" />
     <Transition name="password-slide">
       <div v-if="modelValue" :class="$style.page">
         <div :class="$style.head">
-          <img :class="$style.iconBack" src="/icons/Calendar/chevron.svg" alt="" @click="close" />
+          <button type="button" :class="$style.closeButton" aria-label="닫기" @click="close"><img :class="$style.iconBack" src="/icons/Common/Close.svg" alt="" /></button>
           <b :class="$style.title">비밀번호 변경</b>
+          <button type="submit" form="password-change-form" :class="$style.saveButton" :disabled="saving">{{ saving ? '변경 중' : '저장' }}</button>
         </div>
 
-        <form :class="$style.frame" @submit.prevent="handleSave">
+        <form id="password-change-form" :class="$style.frame" @submit.prevent="handleSave">
           <label v-for="field in fields" :key="field.key" :class="$style.inputRow">
             <input
               v-model="form[field.key]"
@@ -24,15 +26,12 @@
             >
               <img
                 :class="$style.eyeIcon"
-                :src="visible[field.key] ? '/icons/Setting/Eye_On.svg' : '/icons/Setting/Eye_Off.svg'"
+                :src="visible[field.key] ? '/icons/Common/Eye_On.svg' : '/icons/Common/Eye_Off.svg'"
                 alt=""
               />
             </button>
           </label>
 
-          <button type="submit" :class="$style.saveButton" :disabled="saving">
-            {{ saving ? '변경 중' : '저장' }}
-          </button>
           <div v-if="message" :class="[$style.statusText, success ? $style.success : '']">{{ message }}</div>
         </form>
       </div>
@@ -146,11 +145,14 @@ watch(() => props.modelValue, (open) => {
 </script>
 
 <style module>
+.pageBackdrop { position: fixed; inset: 0; z-index: 199; background: var(--settings-border); }
 
 .page {
   position: fixed;
-  inset: 0;
-  background-color: var(--settings-card-bg);
+  inset: max(env(safe-area-inset-top, 0px), var(--wally-safe-top, 0px)) 0 0;
+  border-radius: 3rem 3rem 0 0;
+  overflow: hidden;
+  background-color: var(--settings-page-bg);
   font-size: 1.6rem;
   color: var(--settings-text);
   font-family: 'Malang', sans-serif;
@@ -162,15 +164,12 @@ watch(() => props.modelValue, (open) => {
 .head {
   position: relative;
   width: 100%;
-  height: calc(5.8rem + env(safe-area-inset-top));
+  height: 5.8rem;
   flex-shrink: 0;
   text-align: center;
 }
 
 .iconBack {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 1.7rem);
-  left: 2rem;
   width: 2.4rem;
   height: 2.4rem;
   object-fit: contain;
@@ -178,10 +177,11 @@ watch(() => props.modelValue, (open) => {
   -webkit-tap-highlight-color: transparent;
   filter: var(--settings-icon-filter);
 }
+.closeButton { position: absolute; top: 1.7rem; left: 2rem; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: transparent; }
 
 .title {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 1.7rem);
+  top: 1.7rem;
   left: 50%;
   transform: translateX(-50%);
   font-family: 'MalangBold', sans-serif;
@@ -190,26 +190,29 @@ watch(() => props.modelValue, (open) => {
 
 .frame {
   flex: 1;
-  background-color: var(--settings-card-bg);
+  background-color: var(--settings-page-bg);
   font-size: 1.2rem;
   color: var(--settings-muted);
-  padding: 2.2rem 2rem calc(env(safe-area-inset-bottom) + 1.8rem);
+  padding: 0.4rem 2rem calc(env(safe-area-inset-bottom) + 1.8rem);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 3.2rem;
+  gap: 0.9rem;
 }
 
 .inputRow {
   width: 100%;
-  border-bottom: 0.03rem solid var(--settings-muted);
+  height: 4.6rem;
+  padding: 0 1.2rem;
+  border-radius: 1rem;
+  background: var(--settings-border);
   display: flex;
   align-items: center;
 }
 
 .input {
   width: 100%;
-  height: 4.8rem;
+  height: 100%;
   border: none;
   outline: none;
   background: transparent;
@@ -242,15 +245,18 @@ watch(() => props.modelValue, (open) => {
 }
 
 .saveButton {
-  width: 100%;
-  min-height: 4.8rem;
-  margin-top: auto;
+  position: absolute;
+  top: 1.2rem;
+  right: 2rem;
+  min-width: 4.1rem;
+  height: 2.5rem;
+  padding: 0 0.6rem;
   border: 0;
   border-radius: 1rem;
-  background-color: var(--settings-toggle-on);
-  color: var(--settings-button-text);
-  font-family: 'MalangBold', sans-serif;
-  font-size: 1.2rem;
+  background-color: #ffb085;
+  color: #fffbf5;
+  font-family: 'Malang', sans-serif;
+  font-size: 1.6rem;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

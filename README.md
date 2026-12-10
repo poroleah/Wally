@@ -60,64 +60,53 @@ flowchart TD
 ```mermaid
 flowchart TD
   HomePage[HomePage.vue]
-  HomePage --> AppLogo[AppLogo.vue]
-  HomePage --> StateBar[StateBar.vue]
+  HomePage --> HomeHeader[HomeHeader.vue]
   HomePage --> CamView[CamView.vue]
-  HomePage --> HomeBar[HomeBar.vue]
+  HomePage --> HomeControlPanel[HomeControlPanel.vue]
+  HomePage --> AlarmPage[AlarmPage.vue]
+  HomePage --> PullToRefresh[usePullToRefresh]
 
-  HomeBar --> LightAction[조명]
-  HomeBar --> TemperatureAction[온도]
-  HomeBar --> MicAction[말하기]
-  HomeBar --> DirectionAction[방향]
-
-  LightAction --> HomeLightDrawer[HomeLightDrawer.vue]
-  TemperatureAction --> HomeTemperatureDrawer[HomeTemperatureDrawer.vue]
-  MicAction --> HomeTalkDrawer[HomeTalkDrawer.vue]
-  DirectionAction --> HomeDirectionDrawer[HomeDirectionDrawer.vue]
-
-  CamView --> useCamera[useCamera]
-  CamView --> usePtz[usePtz]
-  StateBar --> useCamera
-  HomeDirectionDrawer --> usePtz
+  HomeHeader --> Protocol[HLS/WebRTC 전환]
+  HomeHeader --> AlarmAction[알림 열기]
+  HomeControlPanel --> Devices[useDevices]
+  HomeControlPanel --> Ptz[usePtz]
+  HomeControlPanel --> Realtime[useRealtimeEvents]
+  HomeControlPanel --> Talk[HomeTalkDrawer.vue]
+  HomeControlPanel --> TimePicker[TimeWheelPicker.vue]
+  CamView --> Stream[카메라 스트림]
   HomePage --> useHomeData[useHomeData]
 ```
 
 주요 관계:
-- 홈은 사용자가 가장 먼저 보는 실시간 제어 화면이다. 카메라 화면을 중심으로 상태 확인, 조명, 온도, 말하기, 방향 제어를 한 곳에서 처리한다.
-- `HomeBar`가 어떤 홈 컨트롤 드로어를 열지 결정한다.
-- `HomeTemperatureDrawer`는 warm/cool 모드, 희망 온도, 현재 온도, 아크 위치, `Tem` 아이콘을 담당한다.
-- `CamView`는 카메라/HLS/PTZ UI를 담당하고, PTZ 열림 상태를 `HomePage`로 전달한다.
+- `HomePage`는 헤더, 라이브 카메라, 통합 제어 패널을 조합한다. 첫 진입 시에는 카메라 스트림을 자동 시작하지 않고, **탭하여 라이브 보기**를 눌러 시작한다.
+- `HomeHeader`에서 HLS/WebRTC 프로토콜을 전환할 수 있으며, 선택값은 로컬 저장소에 보존된다. 알림 버튼은 `AlarmPage`를 연다.
+- `HomeControlPanel`은 좌우 스와이프로 두 제어 페이지를 전환한다. 첫 페이지는 조명 밝기·카메라 방향·희망 온도·전원·냉난방 모드·복귀·말하기를, 두 번째는 나이트모드·냉난방예약·위치저장·자동순찰을 제공한다.
+- 예약과 나이트모드는 시간 휠 선택기를 사용한다. 위치저장과 자동순찰은 `usePtz`, 기기 제어는 `useDevices`, 실시간 순찰 상태는 `useRealtimeEvents`에 연결된다.
+- 세로 홈에서는 화면을 아래로 당겨 카메라 스트림을 다시 시도할 수 있다. 가로 카메라 모드에서는 하단 내비게이션을 숨긴다.
 
 ## 캘린더 / 일정
 
 ```mermaid
 flowchart TD
-  CalenderPage[CalenderPage.vue]
-  CalenderPage --> AppLogo[AppLogo.vue]
-  CalenderPage --> Calendar["components/Calender.vue"]
-  CalenderPage --> PlanPage[PlanPage.vue]
+  CalendarPage[CalendarPage.vue]
+  CalendarPage --> Calendar["components/Calendar/Calendar.vue"]
+  CalendarPage --> SelectedDate[SelectedDate.vue]
+  CalendarPage --> ScheduleList[ScheduleList.vue]
 
-  PlanPage --> Date[Date.vue]
-  PlanPage --> Plan["Plan/Plan.vue"]
-  Plan --> PlanAdd[Plan_Add.vue]
-  PlanAdd --> Time[Time.vue]
-  PlanAdd --> Place[Place.vue]
-  PlanAdd --> Repeat[Repeat.vue]
-  PlanAdd --> Alarm[Alarm.vue]
-  PlanAdd --> SheetHeader[SheetHeader.vue]
-
-  Time --> Calendar
-  Place --> SheetHeader
-  Repeat --> OptionSheet[OptionSheet.vue]
-  Alarm --> OptionSheet
-  Plan --> usePlans[usePlans]
+  ScheduleList --> ScheduleForm[ScheduleForm.vue]
+  ScheduleForm --> TimePicker[TimeWheelPicker.vue]
+  ScheduleForm --> OptionPicker[OptionWheelPicker.vue]
+  ScheduleList --> usePlans[usePlans]
+  Calendar --> SelectedDate
+  Calendar --> ScheduleList
 ```
 
 주요 관계:
-- 캘린더는 날짜를 고르고 해당 날짜의 케어 일정을 확인하거나 등록하는 페이지다.
-- `/schedule`은 `CalenderPage`를 렌더링하고, 내부에서 일정 영역으로 `PlanPage`를 사용한다.
-- 일정 추가/수정은 바텀시트 흐름이며 시간, 장소, 반복, 알림 시트로 나뉜다.
-- 일정 데이터는 `usePlans`가 관리하고, 날짜 선택은 캘린더 컴포넌트에서 상위로 전달된다.
+- `/schedule`은 `CalendarPage`를 렌더링한다. 상단 로고와 추가 버튼, 축소형 월간 캘린더, 선택일 제목, 일정 목록으로 구성된다.
+- 캘린더는 좌우 스와이프 또는 화살표로 월을 넘기며, 월 제목을 더블 탭/더블 클릭하면 오늘 날짜로 돌아간다. 축소형 보기에서는 이전·다음 달 날짜도 흐리게 표시한다.
+- 날짜를 고르면 `SelectedDate`와 `ScheduleList`가 함께 갱신된다. 일정이 없을 때는 빈 상태를 눌러 바로 새 일정을 등록할 수 있다.
+- 일정 추가·수정은 `ScheduleForm`에서 처리하며, 시간은 `TimeWheelPicker`, 알림·반복 등 선택 항목은 `OptionWheelPicker`를 사용한다.
+- 목록의 체크 버튼은 완료 상태를 즉시 저장하고 취소선으로 표시한다. 일정 데이터와 `completed` 상태는 `usePlans`가 관리한다.
 
 ## 챗봇 페이지
 

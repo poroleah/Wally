@@ -8,8 +8,8 @@
 
         <!-- 헤더 -->
         <div :class="$style.head">
-          <img :class="$style.iconBack" src="/icons/Calendar/chevron.svg" alt="뒤로" @click="emit('update:modelValue', false)" />
-          <b :class="$style.headTitle">반려동물 종류</b>
+          <img :class="$style.iconBack" src="/icons/Common/chevron.svg" alt="뒤로" @click="emit('update:modelValue', false)" />
+          <b :class="$style.headTitle">견종</b>
         </div>
 
         <!-- 검색창 -->
@@ -17,13 +17,9 @@
           <input
             :class="$style.searchInput"
             v-model="searchQuery"
-            placeholder="반려동물의 종류를 입력하세요."
+            placeholder="견종을 입력하세요."
           />
-          <img
-            :class="$style.iconSearch"
-            src="/icons/Setting/Icon_Search.svg"
-            alt=""
-          />
+          <span :class="$style.iconSearch" aria-hidden="true" />
         </div>
 
         <!-- 입력한 견종 목록 -->
@@ -69,9 +65,9 @@ function select(breed) {
 <style module>
 .frame {
   position: fixed;
-  inset: 0;
+  inset: max(env(safe-area-inset-top, 0px), var(--wally-safe-top, 0px)) 0 0;
   background-color: var(--settings-card-bg);
-  border-radius: 2rem 2rem 0 0;
+  border-radius: 3rem 3rem 0 0;
   display: flex;
   flex-direction: column;
   font-size: 1.5rem;
@@ -88,7 +84,7 @@ function select(breed) {
 }
 .head {
   width: 100%;
-  height: calc(5.8rem + env(safe-area-inset-top));
+  height: 5.8rem;
   position: relative;
   text-align: center;
   font-size: 1.6rem;
@@ -98,7 +94,7 @@ function select(breed) {
 }
 .iconBack {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 2.9rem);
+  top: 2.9rem;
   transform: translateY(-50%);
   left: clamp(1rem, 5.1vw, 1.625rem);
   width: clamp(1.25rem, 6.15vw, 2rem);
@@ -109,7 +105,7 @@ function select(breed) {
 }
 .headTitle {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 2.9rem);
+  top: 2.9rem;
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 1.6rem;
@@ -120,11 +116,12 @@ function select(breed) {
 .breedSearch {
   margin: 1.4rem 2rem 2.4rem;
   border-radius: 0.5rem;
-  border: 0.05rem solid var(--settings-border);
+  border: 0;
+  background: color-mix(in srgb, var(--settings-border) 50%, transparent);
   height: 3.2rem;
   display: flex;
   align-items: center;
-  padding: 0 1rem;
+  padding: 0 0.8rem;
   gap: 0.8rem;
   flex-shrink: 0;
 }
@@ -138,14 +135,16 @@ function select(breed) {
   padding: 0;
 }
 .searchInput::placeholder {
-  color: var(--settings-muted);
+  color: var(--settings-text);
   opacity: 1;
 }
 .iconSearch {
   width: 1.6rem;
   height: 1.6rem;
   flex-shrink: 0;
-  filter: var(--settings-icon-filter);
+  background-color: var(--settings-text);
+  mask: url('/icons/Setting/Icon_Search.svg') center / contain no-repeat;
+  -webkit-mask: url('/icons/Setting/Icon_Search.svg') center / contain no-repeat;
 }
 .list {
   flex: 1;

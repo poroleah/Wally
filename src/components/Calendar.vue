@@ -8,9 +8,13 @@
     @touchcancel="cancelSwipe"
   >
     <div :class="$style.monthYearLine">
-      <img :class="$style.chevronLeftIcon" src="/icons/Calendar/chevron.svg" alt="" @click="prevMonth" />
-      <div :class="$style.month" @click="handleMonthClick" @touchend="handleMonthTouch">{{ currentMonth }}월</div>
-      <img :class="[$style.chevronLeftIcon, $style.chevronRight]" src="/icons/Calendar/chevron.svg" alt="" @click="nextMonth" />
+      <img :class="$style.chevronLeftIcon" src="/icons/Common/chevron.svg" alt="" @click="prevMonth" />
+      <button ref="monthButton" type="button" :class="$style.month" :aria-expanded="yearPickerOpen" @click="handleMonthClick">{{ currentMonth }}월</button>
+      <img :class="[$style.chevronLeftIcon, $style.chevronRight]" src="/icons/Common/chevron.svg" alt="" @click="nextMonth" />
+    </div>
+    <div v-if="yearPickerOpen" ref="yearPopup" :class="$style.yearPopup" role="dialog" aria-label="연도 선택" @touchstart.stop @touchmove.stop @touchend.stop @keydown.esc.stop="yearPickerOpen = false">
+      <div :class="$style.yearHeader"><button type="button" aria-label="이전 12년" @click="yearStart -= 12">‹</button><span>{{ yearStart }}–{{ yearStart + 11 }}</span><button type="button" aria-label="다음 12년" @click="yearStart += 12">›</button></div>
+      <div :class="$style.yearGrid"><button v-for="year in 12" :key="yearStart + year - 1" type="button" :class="currentYear === yearStart + year - 1 && $style.yearActive" @click="selectYear(yearStart + year - 1)">{{ yearStart + year - 1 }}</button></div>
     </div>
     <div :class="$style.calwnderLine" />
     <div :class="$style.dayDate">
@@ -24,7 +28,8 @@
           <div
             v-for="(day, j) in week"
             :key="j"
-            :class="[$style[getDayClass(day, j)], day === null && compact ? $style.adjacentDate : '']"
+            :class="[$style[getDayClass(day, j)], day === null && compact ? $style.adjacentDate : '', isFutureDate(day) && $style.futureDate]"
+            :aria-disabled="isFutureDate(day) || undefined"
             @click="selectDate(day)"
           >
             <div
@@ -43,7 +48,7 @@
               <div :class="[isToday(day) ? $style.div23 : $style.div, hasLogDate(day) ? $style.logDateNumber : '']">
                 {{ day !== null ? day : compact ? adjacentDay(i, j) : '' }}
               </div>
-              <span v-if="hasPlanDate(day)" :class="$style.planDot" />
+              <span v-if="!hidePlanMarkers && hasPlanDate(day)" :class="$style.planDot" />
             </div>
           </div>
         </div>
@@ -59,23 +64,31 @@ const logDateKeysCache = new Map()
 </script>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { usePlans } from '@/composables/usePlans'
 import { fetchRealtimeEventDateKeys } from '@/composables/useRealtimeEvents'
 import { dateObjectToKey } from '@/utils/date'
 
-defineProps({
+const props = defineProps({
   warmDayMarkers: Boolean,
   compact: Boolean,
+  hidePlanMarkers: Boolean,
+  disableFuture: Boolean,
+  doubleTapToday: Boolean,
+  initialDate: { type: Object, default: null },
 })
 
 const emit = defineEmits(['selectDate'])
 
 const now = new Date()
-const currentYear = ref(now.getFullYear())
-const currentMonth = ref(now.getMonth() + 1)
-const selectedDay = ref(now.getDate())
-const hasUserSelectedDate = ref(false)
+const currentYear = ref(props.initialDate?.year ?? now.getFullYear())
+const currentMonth = ref(props.initialDate?.month ?? now.getMonth() + 1)
+const selectedDay = ref(props.initialDate?.day ?? now.getDate())
+const yearPickerOpen = ref(false)
+const monthButton = ref(null)
+const yearPopup = ref(null)
+const yearStart = ref(currentYear.value - 5)
+const hasUserSelectedDate = ref(Boolean(props.initialDate))
 const { plansByDate } = usePlans()
 const logDateKeys = ref(new Set())
 let logDateRequestId = 0
@@ -85,8 +98,7 @@ let swipeActive = false
 let swipeCancelled = false
 let ignoreNextClick = false
 let clickResetTimer = null
-let lastMonthTap = 0
-let lastMonthClick = 0
+let monthTapTimer = null
 const SWIPE_THRESHOLD = 52
 
 const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
@@ -157,8 +169,11 @@ async function loadLogDateKeys() {
 
 watch([currentYear, currentMonth], loadLogDateKeys, { immediate: true })
 
+const isFutureDate = (day) => props.disableFuture && day !== null && new Date(currentYear.value, currentMonth.value - 1, day).setHours(0, 0, 0, 0) > new Date().setHours(0, 0, 0, 0)
+
 const selectDate = (day) => {
   if (day === null) return
+  if (isFutureDate(day)) return
   selectedDay.value = day
   hasUserSelectedDate.value = true
   emit('selectDate', { year: currentYear.value, month: currentMonth.value, day })
@@ -182,39 +197,43 @@ const nextMonth = () => {
   else currentMonth.value++
 }
 
-function goToToday() {
-  const today = new Date()
-  currentYear.value = today.getFullYear()
-  currentMonth.value = today.getMonth() + 1
-  selectedDay.value = today.getDate()
-  hasUserSelectedDate.value = true
-  emit('selectDate', { year: currentYear.value, month: currentMonth.value, day: selectedDay.value })
+function toggleYearPicker() {
+  if (!yearPickerOpen.value) yearStart.value = currentYear.value - 5
+  yearPickerOpen.value = !yearPickerOpen.value
 }
-
-function handleMonthTouch(event) {
-  if (swipeCancelled || !swipeActive || event.changedTouches.length !== 1) return
-  const touch = event.changedTouches[0]
-  if (Math.abs(touch.clientX - swipeStartX) > 10 || Math.abs(touch.clientY - swipeStartY) > 10) return
-  const now = Date.now()
-  if (lastMonthTap && now - lastMonthTap < 400) {
-    lastMonthTap = 0
-    event.preventDefault()
-    goToToday()
-  } else {
-    lastMonthTap = now
+function handleMonthClick() {
+  if (!props.doubleTapToday) return toggleYearPicker()
+  if (monthTapTimer) {
+    clearTimeout(monthTapTimer)
+    monthTapTimer = null
+    yearPickerOpen.value = false
+    const today = new Date()
+    currentYear.value = today.getFullYear()
+    currentMonth.value = today.getMonth() + 1
+    selectedDay.value = today.getDate()
+    hasUserSelectedDate.value = true
+    emit('selectDate', { year: currentYear.value, month: currentMonth.value, day: selectedDay.value })
+    return
   }
+  monthTapTimer = setTimeout(() => {
+    monthTapTimer = null
+    toggleYearPicker()
+  }, 300)
 }
-
-function handleMonthClick(event) {
-  if (event.sourceCapabilities?.firesTouchEvents || event.pointerType === 'touch') return
-  const now = Date.now()
-  if (event.detail >= 2 || (lastMonthClick && now - lastMonthClick < 400)) {
-    lastMonthClick = 0
-    goToToday()
-  } else {
-    lastMonthClick = now
-  }
+function selectYear(year) {
+  currentYear.value = year
+  hasUserSelectedDate.value = false
+  yearPickerOpen.value = false
 }
+function closeYearPickerOutside(event) {
+  if (yearPickerOpen.value && !yearPopup.value?.contains(event.target) && !monthButton.value?.contains(event.target)) yearPickerOpen.value = false
+}
+onMounted(() => document.addEventListener('pointerdown', closeYearPickerOutside))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeYearPickerOutside)
+  clearTimeout(monthTapTimer)
+  clearTimeout(clickResetTimer)
+})
 
 function handleTouchStart(event) {
   if (event.touches.length !== 1) return
@@ -273,7 +292,9 @@ function handleClickCapture(event) {
 </script>
 
 <style module>
+.futureDate { opacity: 0.5; pointer-events: none; }
 .calendar {
+  position: relative;
   --calendar-day-marker: var(--calendar-surface-soft);
   width: 100%;
   background-color: var(--calendar-surface);
@@ -316,7 +337,19 @@ function handleClickCapture(event) {
 .month {
   flex: 1;
   position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }
+.yearPopup { position: absolute; z-index: 20; top: 4.8rem; left: 50%; transform: translateX(-50%); width: min(24rem, 90%); padding: 1rem; border-radius: 1rem; background: var(--calendar-surface); color: var(--calendar-text); box-shadow: 0 0.3rem 1.5rem rgba(0, 0, 0, 0.2); font: 1.3rem 'Malang', sans-serif; }
+.yearHeader { display: flex; align-items: center; justify-content: space-between; }
+.yearHeader button, .yearGrid button { border: 0; background: transparent; color: inherit; font: inherit; }
+.yearHeader button { width: 3.2rem; height: 3.2rem; font-size: 2rem; }
+.yearGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.yearGrid button { min-height: 3.2rem; border-radius: 0.8rem; }
+.yearGrid .yearActive { background: var(--calendar-accent); color: #fffbf5; }
 .calwnderLine {
   align-self: stretch;
   margin: 0 2.7rem;

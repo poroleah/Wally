@@ -3,6 +3,7 @@ import { APP_ENDPOINTS } from '@/endpoints'
 import { authFetch } from './useFetch'
 import { useCamera } from './useCamera'
 import { useRealtimeEvents } from './useRealtimeEvents'
+import { cameraManuallyStopped } from './cameraLifecycleState'
 
 // The old architecture kept streaming and analysis always on, and Wally's
 // screens are designed on that assumption. The current backend exposes an
@@ -27,7 +28,7 @@ async function post(url) {
 function evaluate(payload, configured) {
   // Starting the stream needs a registered profile; without one the call
   // can only fail, so stay quiet until registration happens.
-  if (!configured) return
+  if (!configured || cameraManuallyStopped.value) return
 
   const now = Date.now()
 

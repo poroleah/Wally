@@ -1,5 +1,6 @@
 <template>
   <Teleport to="body">
+    <div v-if="modelValue" :class="$style.backdrop" aria-hidden="true" />
     <Transition name="popup">
       <div v-if="modelValue" :class="$style.page">
         <Head
@@ -32,12 +33,14 @@ const stackRef = ref(null)
 
 <style module>
 
+.backdrop { position: fixed; inset: 0; z-index: 201; background: rgba(0, 0, 0, 0.4); }
 .page {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 100%;
+  top: env(safe-area-inset-top, 0px);
+  border-radius: 3rem 3rem 0 0;
   background-color: var(--log-bg);
   color: var(--log-text);
   font-family: 'Malang', sans-serif;
@@ -47,7 +50,6 @@ const stackRef = ref(null)
   z-index: 202;
   --alarm-card-title-font: 1.2rem;
   --alarm-card-body-font: 1rem;
-  --alarm-state-font: 1rem;
   --alarm-card-time-font: max(0.7rem, 7px);
 }
 
@@ -55,7 +57,6 @@ const stackRef = ref(null)
   .page {
     --alarm-card-title-font: clamp(15px, 4.4dvw, 30px);
     --alarm-card-body-font: clamp(14px, 3.8dvw, 25px);
-    --alarm-state-font: clamp(15px, 4dvw, 28px);
     --alarm-card-time-font: clamp(9px, 1.85dvw, 14px);
   }
 }

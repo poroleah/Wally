@@ -27,7 +27,7 @@
         />
         <img
           :class="$style.eyeIcon"
-          :src="showLoginPassword ? '/icons/Setting/Eye_On.svg' : '/icons/Setting/Eye_Off.svg'"
+          :src="showLoginPassword ? '/icons/Common/Eye_On.svg' : '/icons/Common/Eye_Off.svg'"
           alt=""
           @click="showLoginPassword = !showLoginPassword"
         />

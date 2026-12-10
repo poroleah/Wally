@@ -7,7 +7,7 @@
         <span>{{ protocol === 'webrtc' ? 'WebRTC' : 'HLS' }}</span>
         <img :class="$style.protocolArrow" src="/icons/Head/Icon_Arrow_RL.svg" alt="" />
       </button>
-      <button type="button" :class="$style.alarmLink" aria-label="알림" @click="emit('open-alarm')"><img src="/icons/Head/Bell.svg" alt="" /></button>
+      <button type="button" :class="$style.alarmLink" aria-label="알림" @click="emit('open-alarm')"><img src="/icons/Common/Bell.svg" alt="" /></button>
     </div>
   </div>
 </template>

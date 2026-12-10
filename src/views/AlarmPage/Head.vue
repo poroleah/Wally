@@ -1,19 +1,22 @@
 <template>
   <div :class="$style.head">
     <div :class="$style.topBar">
-      <img :class="$style.backIcon" src="/icons/Setting/Arrow.svg" alt="뒤로가기" @click="emit('close')" />
+      <button :class="$style.closeButton" type="button" aria-label="닫기" @click="emit('close')"><img :class="$style.backIcon" src="/icons/Common/Close.svg" alt="" /></button>
       <b :class="$style.title">알림</b>
       <button :class="$style.trashButton" type="button" aria-label="알림 삭제" @click="!clearing && emit('clear')">
-        <img :class="$style.trashIcon" src="/icons/Calendar/Trash.svg" alt="" />
+        <img :class="$style.trashIcon" src="/icons/Common/Trash.svg" alt="" />
       </button>
     </div>
     <div :class="$style.tabs">
-      <div
+      <span :class="$style.tabIndicator" :style="{ transform: `translateX(${tabs.indexOf(activeTab) * 100}%)` }" aria-hidden="true" />
+      <button
         v-for="tab in tabs"
         :key="tab"
+        type="button"
+        :aria-pressed="activeTab === tab"
         :class="[$style.tab, activeTab === tab && $style.tabActive]"
         @click="selectTab(tab)"
-      >{{ tab }}</div>
+      >{{ tab }}</button>
     </div>
   </div>
 </template>
@@ -24,7 +27,7 @@ import { ref } from 'vue'
 defineProps({ clearing: Boolean })
 const emit = defineEmits(['close', 'update:tab', 'clear'])
 
-const tabs = ['전체', '이상행동', '일정']
+const tabs = ['전체', '일정', '이벤트']
 
 const activeTab = ref('전체')
 
@@ -39,9 +42,9 @@ const selectTab = (tab) => {
 
 .head {
   width: 100%;
-  padding: calc(env(safe-area-inset-top) + 1rem) 2rem 0;
+  padding: 1rem 2rem 0;
   box-sizing: border-box;
-  background-color: var(--log-surface);
+  background-color: var(--log-bg);
 }
 
 .topBar {
@@ -56,8 +59,8 @@ const selectTab = (tab) => {
   height: 2.4rem;
   cursor: pointer;
   filter: var(--log-icon-filter);
-  transform: scaleX(-1);
 }
+.closeButton { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: transparent; }
 
 .title {
   position: absolute;
@@ -97,28 +100,39 @@ const selectTab = (tab) => {
 }
 
 .tabs {
+  position: relative;
   display: flex;
-  gap: 0.8rem;
-  padding: 1rem 0;
+  height: 4rem;
+  padding: 0.2rem;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--log-surface-soft);
+  overflow: hidden;
 }
+.tabIndicator { position: absolute; top: 0.2rem; left: 0.2rem; width: calc((100% - 0.4rem) / 3); height: 3.6rem; border-radius: 999px; background: var(--log-surface); transition: transform 0.3s ease-in-out; }
 
 .tab {
-  height: 3.2rem;
+  position: relative;
+  flex: 1;
+  height: 3.6rem;
+  border: 0;
   border-radius: 3.3rem;
-  background-color: var(--log-surface-soft);
+  background-color: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 1.2rem;
-  font-family: 'Malang', sans-serif;
-  font-weight: 400;
-  font-size: 1.8rem;
-  line-height: 2.2rem;
+  min-width: 0;
+  padding: 0;
+  font-family: 'MalangBold', sans-serif;
+  font-weight: normal;
+  font-size: 1.05rem;
+  line-height: 1.925rem;
   color: var(--log-text);
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  opacity: 0.5;
 }
 
 .tab:focus,
@@ -127,7 +141,9 @@ const selectTab = (tab) => {
 }
 
 .tabActive {
-  background-color: var(--log-text);
-  color: var(--log-bg);
+  background-color: transparent;
+  color: var(--log-text);
+  opacity: 1;
 }
+@media (prefers-reduced-motion: reduce) { .tabIndicator { transition: none; } }
 </style>

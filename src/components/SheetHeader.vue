@@ -12,10 +12,6 @@ const emit = defineEmits(['close', 'action'])
 </script>
 
 <style module>
-@font-face {
-  font-family: 'MalangBold';
-  src: url('@/assets/Fonts/Malang_Bold.ttf') format('truetype');
-}
 .header {
   display: grid;
   grid-template-columns: minmax(var(--fluid-icon-md), 1fr) auto minmax(var(--fluid-icon-md), 1fr);

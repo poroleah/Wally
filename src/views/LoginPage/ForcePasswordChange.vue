@@ -20,7 +20,7 @@
         >
           <img
             :class="$style.vectorIcon"
-            :src="visible[field.key] ? '/icons/Setting/Eye_On.svg' : '/icons/Setting/Eye_Off.svg'"
+            :src="visible[field.key] ? '/icons/Common/Eye_On.svg' : '/icons/Common/Eye_Off.svg'"
             alt=""
           />
         </button>

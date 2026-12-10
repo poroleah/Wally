@@ -8,6 +8,7 @@ import {
   normalizeCameraConfig,
 } from '@/utils/cameraConfig'
 import { hasWindow } from '@/utils/env'
+import { cameraManuallyStopped } from './cameraLifecycleState'
 
 const CAMERA_ID = 'primary'
 const CAMERA_NAME_STORAGE_KEY = 'wally_camera_name'
@@ -207,6 +208,16 @@ async function startStreamingAfterUpdate() {
   }
 }
 
+async function setCameraStreaming(enabled) {
+  const previous = cameraManuallyStopped.value
+  cameraManuallyStopped.value = !enabled
+  const ok = await requestStreaming(enabled ? APP_ENDPOINTS.streamingStart : APP_ENDPOINTS.streamingStop)
+  if (!ok) { cameraManuallyStopped.value = previous; return false }
+  const confirmed = await waitForStreamingActive(enabled)
+  if (!confirmed) { cameraManuallyStopped.value = previous; return false }
+  return true
+}
+
 async function saveCameraSettings(settings = {}) {
   saving.value = true
   saveStatus.value = ''
@@ -276,7 +287,7 @@ async function saveCameraSettings(settings = {}) {
       password_set: Boolean(body.password || config.password_set),
     })
     loaded.value = true
-    if (streamConfigChanged) {
+    if (streamConfigChanged && !cameraManuallyStopped.value) {
       // Reconnect the backend source to the new profile, then the player.
       await startStreamingAfterUpdate()
       reconnectKey.value += 1
@@ -354,6 +365,7 @@ export function useCamera() {
     load: loadCameras,
     loadCameras,
     saveCameraSettings,
+    setCameraStreaming,
     selectCamera,
     disconnect,
     refreshStream,
